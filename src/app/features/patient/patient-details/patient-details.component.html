@@ -1,0 +1,131 @@
+<div class="container">
+  <!-- Loading State -->
+  <div *ngIf="loading" class="loading">
+    <div class="spinner"></div>
+    <p>Loading patient details...</p>
+  </div>
+
+  <!-- Error State -->
+  <div *ngIf="error && !loading" class="error-state">
+    <p>{{ error }}</p>
+    <div class="mt-2">
+      <button class="btn btn-secondary" (click)="onBack()">Back to List</button>
+      <button class="btn btn-primary" (click)="loadPatient()">Retry</button>
+    </div>
+  </div>
+
+  <!-- Patient Details -->
+  <div *ngIf="patient && !loading && !error">
+    <div class="card mb-3">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1>Patient Details</h1>
+        <div class="gap-2 d-flex">
+          <button class="btn btn-secondary" (click)="onBack()">Back</button>
+          <button class="btn btn-primary" (click)="onEdit()">Edit</button>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Patient ID</label>
+          <p class="form-control" style="background-color: #f8f9fa; border: none;">{{ patient.id || 'N/A' }}</p>
+        </div>
+        <div class="form-group">
+          <label>Status</label>
+          <p class="form-control" style="background-color: #f8f9fa; border: none;">
+            <span class="badge" [class.badge-success]="patient.active" [class.badge-info]="!patient.active">
+              {{ patient.active ? 'Active' : 'Inactive' }}
+            </span>
+          </p>
+        </div>
+      </div>
+
+      <h3 class="mt-3 mb-2">Personal Information</h3>
+      <div class="form-row">
+        <div class="form-group">
+          <label>Name</label>
+          <p class="form-control" style="background-color: #f8f9fa; border: none;">{{ getPatientName(patient) }}</p>
+        </div>
+        <div class="form-group">
+          <label>Gender</label>
+          <p class="form-control" style="background-color: #f8f9fa; border: none;">
+            {{ patient.gender ? (patient.gender.charAt(0).toUpperCase() + patient.gender.slice(1)) : 'N/A' }}
+          </p>
+        </div>
+        <div class="form-group">
+          <label>Birth Date</label>
+          <p class="form-control" style="background-color: #f8f9fa; border: none;">{{ formatDate(patient.birthDate) }}</p>
+        </div>
+      </div>
+
+      <div *ngIf="patient.identifier && patient.identifier.length > 0" class="mt-3">
+        <h3 class="mb-2">Identifiers</h3>
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Type</th>
+              <th>System</th>
+              <th>Value</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let identifier of patient.identifier">
+              <td>{{ identifier.type?.text || identifier.type?.coding?.[0]?.display || 'N/A' }}</td>
+              <td>{{ identifier.system || 'N/A' }}</td>
+              <td>{{ identifier.value || 'N/A' }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div *ngIf="patient.address && patient.address.length > 0" class="mt-3">
+        <h3 class="mb-2">Address</h3>
+        <div *ngFor="let address of patient.address" class="mb-2">
+          <p class="form-control" style="background-color: #f8f9fa; border: none;">{{ getAddress(address) }}</p>
+        </div>
+      </div>
+
+      <div *ngIf="patient.telecom && patient.telecom.length > 0" class="mt-3">
+        <h3 class="mb-2">Contact Information</h3>
+        <p class="form-control" style="background-color: #f8f9fa; border: none;">{{ getTelecom(patient.telecom) }}</p>
+      </div>
+    </div>
+
+    <!-- Observations Section -->
+    <div class="card">
+      <h2 class="mb-3">Observations</h2>
+      
+      <div *ngIf="loadingObservations" class="loading">
+        <div class="spinner"></div>
+        <p>Loading observations...</p>
+      </div>
+
+      <div *ngIf="!loadingObservations && observations.length === 0" class="empty-state">
+        <p>No observations found for this patient</p>
+      </div>
+
+      <div *ngIf="!loadingObservations && observations.length > 0">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Code</th>
+              <th>Value</th>
+              <th>Status</th>
+              <th>Date</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let observation of observations">
+              <td>{{ getObservationCode(observation) }}</td>
+              <td>{{ getObservationValue(observation) }}</td>
+              <td>
+                <span class="badge badge-info">{{ observation.status }}</span>
+              </td>
+              <td>{{ formatDate(observation.effectiveDateTime) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
